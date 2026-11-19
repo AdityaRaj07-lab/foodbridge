@@ -1,0 +1,78 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { randomUUID } from 'crypto';
+import env from './config/env.js';
+import { apiLimiter } from './middleware/rateLimit.js';
+import errorHandler from './middleware/errorHandler.js';
+import logger from './utils/logger.js';
+import { NotFoundError } from './utils/errors.js';
+
+const app = express();
+
+// Security headers
+app.use(helmet());
+
+// CORS configuration
+app.use(cors({
+  origin: env.CLIENT_ORIGIN || 'http://localhost:5173',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
+
+// Request body parsers
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
+app.use(cookieParser());
+
+// Request tracking & correlation ID middleware
+app.use((req, res, next) => {
+  req.id = req.headers['x-request-id'] || randomUUID();
+  res.setHeader('x-request-id', req.id);
+  const start = Date.now();
+  res.on('finish', () => {
+    logger.info(`${req.method} ${req.originalUrl} ${res.statusCode} ${Date.now() - start}ms`, {
+      requestId: req.id,
+      ip: req.ip,
+      statusCode: res.statusCode,
+    });
+  });
+  next();
+});
+
+// Rate limiter on API endpoints
+app.use('/api/', apiLimiter);
+
+// Liveness Health Check (Public, no auth)
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    service: 'FoodBridge API',
+    city: 'Jaipur',
+  });
+});
+
+// Root API welcome / version info
+app.get('/api/v1', (req, res) => {
+  res.status(200).json({
+    name: 'FoodBridge API',
+    version: '1.0.0',
+    documentation: '/docs',
+    city: 'Jaipur, Rajasthan',
+    humanConsumptionOnly: true,
+  });
+});
+
+// Fallback 404 handler
+app.use((req, res, next) => {
+  next(new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`));
+});
+
+// Centralized error handler
+app.use(errorHandler);
+
+export default app;
