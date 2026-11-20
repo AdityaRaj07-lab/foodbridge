@@ -145,25 +145,31 @@ The database includes realistic demo accounts pre-seeded across Jaipur neighborh
 
 ## 7. Research Traceability Matrix (R1–R15)
 
-Every design and algorithmic decision is grounded directly in peer-reviewed literature:
+Every design and algorithmic choice is mapped to the verified research literature (R1–R15). Where papers do not provide empirical values, choices are documented as **Engineering Decisions** or **Configurable Assumptions**:
 
-| Ref | Citation | Operational Principle Implemented in FoodBridge |
-|---|---|---|
-| **R1** | Reynolds et al. (2019) | Exclusively direct human consumption; no diversion to animal feed or composting |
-| **R2** | FSSAI (2019) / Indian Food Sharing Alliance | Compliance with Indian food safety standards and two-sided inspection acknowledgment |
-| **R3** | Bilsborough et al. (2022) | Trust-building through manual admin verification of organisation credentials |
-| **R4** | Midgley (2014) | Surplus food is unpredictable; volunteer and recipient fatigue prevented by capacity quotas |
-| **R5** | Morone et al. (2019) | Transparent, non-stigmatizing communication between food donors and charity recipients |
-| **R6** | De Boeck et al. (2017) | Temperature monitoring and handling instructions required for perishable donations |
-| **R7** | Lowrey & Boyer (2024) | Greedy explainable split allocation of surplus across multiple recipients up to daily capacity |
-| **R8** | Phillips et al. (2013) | Respect for recipient daily intake limits; prevent food dumps and storage spoilage |
-| **R9** | Hecht et al. (2019) | Privacy protection: approximate public locations (~1 km) until mutual acceptance |
-| **R10**| Vilariño et al. (2017) | Honest impact accounting: strict per-unit reporting; no cross-unit conversions |
-| **R11**| Sengupta et al. (2021) | Logistical feasibility in Indian urban contexts (Jaipur speed buffer: 25 km/h, 30 min buffer) |
-| **R12**| Falcone et al. (2020) | Multi-criteria scoring: proximity, capacity availability, preference alignment, deadlines |
-| **R13**| Mourad (2016) | Operational transparency: participants rate reliability without subjective food quality shaming |
-| **R14**| Schneider (2013) | Two-sided timestamps (COLLECTED + DELIVERED) to clearly divide counterparty liability |
-| **R15**| Schanes et al. (2018) | Food safety disclaimer: FoodBridge facilitates coordination but does not certify safety |
+| Ref | Citation | Allowed Research Claim | Implementation in FoodBridge |
+|---|---|---|---|
+| **R1** | Shi et al., AAAI 2020 | Manual dispatch at rescue org; volunteer uncertainty; tiered notifications; automation unhelpful without workflow change | Human-in-the-loop matching: system suggests, counterparts confirm; tiered notifications |
+| **R2** | Davis et al., Socio-Econ. Plan. Sci. 2014 | Food-bank scheduling with food-safety (spoilage/time), capacity and fleet constraints | Hard feasibility filters on travel time and pickup deadlines |
+| **R3** | Dubey & Tanksale, Expert Syst. Appl. 2023 | Multi-depot VRP with time windows and split pickup/delivery (benchmark-tested) | Distance ranking; complex VRP solver omitted (Insufficient evidence for MVP) |
+| **R4** | Nair et al., Socio-Econ. Plan. Sci. 2018 | Scheduling and routing with tabu search (Sydney) | Coordinates and windows stored; solver omitted (Insufficient evidence for MVP) |
+| **R5** | Alhindi et al., IJACSA 2020 | VRP minimising route distance for a non-profit | Routing solver omitted (Insufficient evidence for MVP scale) |
+| **R6** | Tanksale et al., Int. J. Prod. Econ. 2024 | Foodbank network design (Delhi case, partly estimated data) | Capacity utilization tracking; facility planning omitted (Insufficient evidence for MVP) |
+| **R7** | Lowrey & Boyer, J. Bus. Logist. 2024 | One store matched to several pantries to address capacity limits | Greedy split allocation across ranked eligible recipients (`matchingPure.js`) |
+| **R8** | Makhunga et al., J. Food Saf. Hyg. 2018 | Donor barriers (storage, cold transport, communication); safety-compliance data scarce | Mandatory safety declaration, storage conditions, and recipient inspection right |
+| **R9** | Hecht & Neff, Sustainability 2019 | Evaluations observational; weight recovered most common metric; standard evaluation needed | Honest metrics separating listed, collected, and delivered per unit |
+| **R10**| Spang et al., Annu. Rev. Environ. Resour. 2019 | Definitions and metrics inconsistent; robust evaluation needed | Strict per-unit reporting; zero cross-unit conversions; no fabricated carbon claims |
+| **R11**| Oroski & da Silva, Waste Manag. Res. 2023 | Platform barriers: trust, behaviour change, heterogeneous actors; few empirical studies | Manual admin verification of organisation credentials; participant feedback ratings |
+| **R12**| Ciulli et al., J. Bus. Ethics 2020 | Platform roles: informing, mobilising, measuring and reporting | In-app notification center, collector assignment, transparent operational metrics |
+| **R13**| Harvey et al., Ind. Marketing Manag. 2020 | Members typically act as donors or recipients | Strict role-based access control (`DONOR`, `RECIPIENT`, `ADMIN`) |
+| **R14**| Nica-Avram et al., J. Bus. Res. 2021 | ML on food-sharing data for food insecurity (privacy implications) | Approximate locations (~1 km) before acceptance; ML omitted from MVP |
+| **R15**| FSSAI Save Food, Share Food pages & 2019 regulations | Indian context; registration and safety training; planned portal/app | Optional FSSAI licence field for donors; registration number for recipients |
+
+> [!NOTE]
+> **Engineering Decisions & Configurable Assumptions:**
+> - **Row locking (`FOR UPDATE`), holds, and transactions:** Engineering decision for data concurrency; cite no paper for them.
+> - **Five-factor score weights (0.35, 0.25, 0.20, 0.10, 0.10), 25 km/h urban speed, 30 min buffer, 30 min hold:** Configurable assumptions to be calibrated against municipal data, not empirical findings of R1 or any paper.
+> - **Two-sided handover & never counting listed food as recovered:** Grounded in R1, R11 (human confirmation, trust) and R9, R10 (metrics and definitions).
 
 ---
 
