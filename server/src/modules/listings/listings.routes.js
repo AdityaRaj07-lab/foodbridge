@@ -9,6 +9,8 @@ import {
   updateListingSchema,
   queryListingsSchema,
 } from './listings.schema.js';
+import * as requestsController from '../requests/requests.controller.js';
+import { createRequestSchema } from '../requests/requests.schema.js';
 
 const router = Router();
 
@@ -69,6 +71,16 @@ router.post(
   requireRole('DONOR'),
   upload.single('photo'),
   (req, res, next) => listingsController.uploadPhoto(req, res, next)
+);
+
+// Request surplus allocation (Verified Recipient only)
+router.post(
+  '/:id/requests',
+  authenticate,
+  requireRole('RECIPIENT'),
+  requireVerifiedOrg,
+  validateBody(createRequestSchema),
+  (req, res, next) => requestsController.createRequest(req, res, next)
 );
 
 export default router;

@@ -12,6 +12,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import CreateListingPage from './pages/CreateListingPage';
 import MatchingPage from './pages/MatchingPage';
+import RequestTrackingPage from './pages/RequestTrackingPage';
 import BrowsePage from './pages/BrowsePage';
 import ListingDetailPage from './pages/ListingDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -32,6 +33,16 @@ export default function App() {
             {/* Browse Surplus */}
             <Route path="browse" element={<BrowsePage />} />
             <Route path="listings/:id" element={<ListingDetailPage />} />
+
+            {/* Request Tracking & Pickup */}
+            <Route
+              path="requests/:id"
+              element={
+                <ProtectedRoute>
+                  <RequestTrackingPage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Donor Routes */}
             <Route

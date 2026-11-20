@@ -37,6 +37,12 @@ export default function ListingDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [cancelLoading, setCancelLoading] = useState(false);
+  const [requestModalOpen, setRequestModalOpen] = useState(false);
+  const [requestQuantity, setRequestQuantity] = useState(1);
+  const [requestAckInspection, setRequestAckInspection] = useState(false);
+  const [requestNote, setRequestNote] = useState('');
+  const [requestSubmitting, setRequestSubmitting] = useState(false);
+  const [requestError, setRequestError] = useState(null);
 
   useEffect(() => {
     fetchListing();
@@ -66,6 +72,30 @@ export default function ListingDetailPage() {
       alert(err.response?.data?.error?.message || 'Failed to cancel listing');
     } finally {
       setCancelLoading(false);
+    }
+  };
+
+  const handleCreateRequest = async (e) => {
+    e.preventDefault();
+    if (!requestAckInspection) {
+      setRequestError('You must acknowledge that you will inspect food safety at handover');
+      return;
+    }
+    try {
+      setRequestSubmitting(true);
+      setRequestError(null);
+      const res = await api.post(`/listings/${id}/requests`, {
+        quantity: Number(requestQuantity),
+        recipientAckInspection: true,
+        note: requestNote || undefined,
+      });
+      const newReqId = res.data.data.request.id;
+      navigate(`/requests/${newReqId}`);
+    } catch (err) {
+      console.error('Failed to create request', err);
+      setRequestError(err.response?.data?.error?.message || 'Failed to submit request');
+    } finally {
+      setRequestSubmitting(false);
     }
   };
 
@@ -299,12 +329,91 @@ export default function ListingDetailPage() {
             ) : isRecipient ? (
               <div className="space-y-3">
                 {isVerifiedRecipient ? (
-                  <Link
-                    to={`/donor/listings/${listing.id}/matches`}
-                    className="w-full py-3 px-4 rounded-xl font-bold bg-accent-500 hover:bg-accent-600 text-forest-950 transition text-center block shadow-sm text-xs"
-                  >
-                    Request Surplus Allocation
-                  </Link>
+                  listing.status === 'AVAILABLE' ? (
+                    <div>
+                      {!requestModalOpen ? (
+                        <button
+                          onClick={() => setRequestModalOpen(true)}
+                          className="w-full py-3 px-4 rounded-xl font-bold bg-accent-500 hover:bg-accent-600 text-forest-950 transition text-center block shadow-sm text-xs"
+                        >
+                          Request Surplus Allocation
+                        </button>
+                      ) : (
+                        <form onSubmit={handleCreateRequest} className="space-y-3 p-4 bg-forest-50/60 rounded-2xl border border-forest-200 text-left">
+                          <h5 className="font-bold text-xs text-forest-950 uppercase tracking-wider">
+                            Request Allocation
+                          </h5>
+
+                          {requestError && (
+                            <div className="p-2 rounded bg-red-100 text-red-800 text-[11px]">
+                              {requestError}
+                            </div>
+                          )}
+
+                          <div>
+                            <label className="text-[11px] font-bold text-charcoal-700 block">
+                              Portions Needed ({listing.unit})
+                            </label>
+                            <input
+                              type="number"
+                              required
+                              min="1"
+                              max={listing.quantityTotal}
+                              value={requestQuantity}
+                              onChange={(e) => setRequestQuantity(e.target.value)}
+                              className="w-full p-2 border rounded-lg text-xs font-bold mt-0.5"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[11px] font-bold text-charcoal-700 block">
+                              Optional Notes / Distribution Target
+                            </label>
+                            <textarea
+                              rows={2}
+                              placeholder="e.g. For night shelter residents..."
+                              value={requestNote}
+                              onChange={(e) => setRequestNote(e.target.value)}
+                              className="w-full p-2 border rounded-lg text-xs mt-0.5"
+                            />
+                          </div>
+
+                          <label className="flex items-start space-x-2 text-[11px] text-charcoal-800 font-medium">
+                            <input
+                              type="checkbox"
+                              checked={requestAckInspection}
+                              onChange={(e) => setRequestAckInspection(e.target.checked)}
+                              className="mt-0.5 h-3.5 w-3.5 text-forest-900 rounded border-charcoal-300"
+                            />
+                            <span>
+                              I acknowledge that our organisation will inspect food safety at handover and may reject unfit items.
+                            </span>
+                          </label>
+
+                          <div className="flex space-x-2 pt-1">
+                            <button
+                              type="submit"
+                              disabled={requestSubmitting || !requestAckInspection}
+                              className="flex-1 py-2 bg-forest-900 hover:bg-forest-800 disabled:opacity-50 text-white font-bold rounded-lg text-xs transition"
+                            >
+                              {requestSubmitting ? 'Submitting...' : 'Submit Request'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRequestModalOpen(false)}
+                              className="py-2 px-3 border border-charcoal-300 hover:bg-white text-charcoal-700 rounded-lg text-xs"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </form>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-charcoal-100 text-xs text-charcoal-600 text-center font-medium">
+                      This listing is currently {listing.status.replace('_', ' ').toLowerCase()} and not accepting new requests.
+                    </div>
+                  )
                 ) : (
                   <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
                     Your organisation verification is pending. You can request surplus once an admin verifies your account.
