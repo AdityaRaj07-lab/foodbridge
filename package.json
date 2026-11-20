@@ -16,7 +16,7 @@
     "test:server": "npm --prefix server test",
     "test:client": "npm --prefix client test",
     "test": "npm --prefix server test",
-    "verify:flow": "node server/scripts/verify-flow.js",
+    "verify:flow": "node server/scripts/verifyFlow.js",
     "seed": "npm --prefix server run seed"
   },
   "keywords": [

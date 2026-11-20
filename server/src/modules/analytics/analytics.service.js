@@ -1,5 +1,5 @@
 import prisma from '../../db/prisma.js';
-import { NotFoundError, BadRequestError } from '../../utils/errors.js';
+import { NotFoundError, ValidationError } from '../../utils/errors.js';
 
 const VALID_UNITS = ['PORTIONS', 'KG', 'LITRES', 'PACKETS'];
 

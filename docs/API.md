@@ -51,8 +51,8 @@ All error responses from the FoodBridge API conform to the following schema:
 | | `PUT /api/v1/recipients/me/categories` | Yes | RECIPIENT | Update preferred/accepted food categories |
 | | `PATCH /api/v1/recipients/me/settings` | Yes | RECIPIENT | Update service radius and active status |
 | **Verification** | `POST /api/v1/verification` | Yes | DONOR, RECIPIENT | Submit verification documentation |
-| | `GET /api/v1/admin/verifications` | Yes | ADMIN | List verification queue |
-| | `POST /api/v1/admin/verifications/:id/decision` | Yes | ADMIN | Approve/reject/suspend organisation |
+| | `GET /api/v1/verification/admin/queue` | Yes | ADMIN | List pending organisation verifications |
+| | `POST /api/v1/verification/admin/:id/decision` | Yes | ADMIN | Approve/reject/suspend organisation |
 | **Categories** | `GET /api/v1/categories` | No | Any | List all food categories |
 | | `PATCH /api/v1/admin/categories/:id` | Yes | ADMIN | Update maxHoldingHours |
 | **Listings** | `POST /api/v1/listings` | Yes | DONOR (Verified) | Create a surplus listing (requires safety declaration) |
@@ -77,11 +77,18 @@ All error responses from the FoodBridge API conform to the following schema:
 | | `POST /api/v1/requests/:id/failed` | Yes | Counterparts | Mark handover failed with mandatory reason |
 | **Feedback** | `POST /api/v1/requests/:id/feedback` | Yes | Counterparts | Submit 1..5 rating & review |
 | **Reports** | `POST /api/v1/reports` | Yes | Any | File issue report (e.g., UNSAFE_FOOD) |
-| | `GET /api/v1/admin/reports` | Yes | ADMIN | List issue reports |
-| | `POST /api/v1/admin/reports/:id/resolve` | Yes | ADMIN | Resolve issue report |
+| **Admin Oversight** | `GET /api/v1/admin/stats` | Yes | ADMIN | Platform overview metrics |
+| | `GET /api/v1/admin/users` | Yes | ADMIN | Paginated users list with search & role filter |
+| | `GET /api/v1/admin/organisations` | Yes | ADMIN | Paginated organisations list with filter |
+| | `POST /api/v1/admin/organisations/:id/suspend` | Yes | ADMIN | Suspend organisation (mandatory reason) |
+| | `GET /api/v1/admin/listings` | Yes | ADMIN | Listings oversight list |
+| | `POST /api/v1/admin/listings/:id/suspend` | Yes | ADMIN | Suspend/quarantine listing (mandatory reason) |
+| | `GET /api/v1/admin/reports` | Yes | ADMIN | List and filter issue reports |
+| | `POST /api/v1/admin/reports/:id/resolve` | Yes | ADMIN | Resolve/review issue report |
+| | `GET /api/v1/admin/actions` | Yes | ADMIN | Immutable administrative audit log |
 | **Notifications** | `GET /api/v1/notifications` | Yes | Any | Get user notifications (polled every 30s) |
 | | `POST /api/v1/notifications/:id/read` | Yes | Any | Mark notification as read |
 | | `POST /api/v1/notifications/read-all` | Yes | Any | Mark all as read |
-| **Analytics** | `GET /api/v1/analytics/summary` | Yes | DONOR, RECIPIENT | View organisation impact totals |
-| | `GET /api/v1/admin/analytics/summary` | Yes | ADMIN | Platform-wide recovery metrics |
-| | `GET /api/v1/admin/analytics/timeseries` | Yes | ADMIN | Daily time-series of recovery metrics |
+| **Analytics** | `GET /api/v1/analytics/platform` | No | Public | Public transparency metrics per unit |
+| | `GET /api/v1/analytics/summary` | Yes | DONOR, RECIPIENT | View organisation impact totals per unit |
+| | `GET /api/v1/analytics/admin/summary` | Yes | ADMIN | Platform-wide operational velocity metrics |
