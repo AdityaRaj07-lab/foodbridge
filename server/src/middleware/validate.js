@@ -1,6 +1,7 @@
 export const validateBody = (schema) => (req, res, next) => {
   try {
-    req.body = schema.parse(req.body);
+    const strictSchema = schema && typeof schema.strict === 'function' ? schema.strict() : schema;
+    req.body = strictSchema.parse(req.body);
     next();
   } catch (err) {
     next(err);

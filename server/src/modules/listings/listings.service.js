@@ -21,7 +21,14 @@ export class ListingsService {
       throw new NotFoundError('Selected food category does not exist');
     }
 
-    const { safetyDeclared, ...listingData } = data;
+    const {
+      safetyDeclared,
+      isPerishable,
+      expiresAt,
+      transportRequirements,
+      handlingInstructions,
+      ...listingData
+    } = data;
 
     const newListing = await prisma.foodListing.create({
       data: {

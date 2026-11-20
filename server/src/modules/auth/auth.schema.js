@@ -30,13 +30,13 @@ export const registerSchema = z.object({
     contactPhone: z.string().min(10, 'Contact phone must be at least 10 digits').trim(),
     registrationNumber: z.string().optional(),
     fssaiNumber: z.string().optional(),
-  }),
-});
+  }).strict(),
+}).strict();
 
 export const loginSchema = z.object({
   email: z.string().email('Invalid email address').toLowerCase().trim(),
   password: z.string().min(1, 'Password is required'),
-});
+}).strict();
 
 export const updateMeSchema = z.object({
   fullName: z.string().min(2).optional(),
@@ -46,7 +46,7 @@ export const updateMeSchema = z.object({
     .min(8)
     .regex(passwordPattern, 'Password must contain uppercase, lowercase, and a number or special character')
     .optional(),
-}).refine((data) => {
+}).strict().refine((data) => {
   if (data.newPassword && !data.currentPassword) {
     return false;
   }

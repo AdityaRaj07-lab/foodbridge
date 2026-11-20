@@ -25,7 +25,11 @@ export const createListingSchema = z.object({
     message: 'Mandatory food safety declaration must be accepted prior to publishing a surplus listing',
   }),
   isDemo: z.boolean().optional().default(false),
-}).refine((data) => {
+  isPerishable: z.boolean().optional(),
+  expiresAt: z.string().optional(),
+  transportRequirements: z.any().optional(),
+  handlingInstructions: z.string().optional(),
+}).strict().refine((data) => {
   const prepared = new Date(data.preparedAt);
   const deadline = new Date(data.pickupDeadline);
   return deadline > prepared;
@@ -47,7 +51,7 @@ export const updateListingSchema = z.object({
   pickupArea: z.string().min(2).optional(),
   latitude: z.number().min(26.5).max(27.5).optional(),
   longitude: z.number().min(75.5).max(76.2).optional(),
-});
+}).strict();
 
 export const queryListingsSchema = z.object({
   unit: z.enum(['PORTIONS', 'KG', 'LITRES', 'PACKETS']).optional(),
@@ -58,5 +62,7 @@ export const queryListingsSchema = z.object({
   deadlineBefore: z.string().datetime().optional(),
   status: z.enum(['AVAILABLE', 'DRAFT', 'FULLY_ALLOCATED', 'COMPLETED', 'EXPIRED', 'CANCELLED']).optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+  search: z.string().optional(),
+  includeDemo: z.string().transform((v) => v === 'true').optional(),
 });
