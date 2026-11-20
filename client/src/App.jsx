@@ -1,24 +1,72 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import Layout from './components/layout/Layout';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DonorDashboardPage from './pages/DonorDashboardPage';
+import RecipientDashboardPage from './pages/RecipientDashboardPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ProtectedRoute from './routes/ProtectedRoute';
+import RoleRoute from './routes/RoleRoute';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="about" element={<AboutPage />} />
-          {/* Placeholders for upcoming phases */}
-          <Route path="browse" element={<HomePage />} />
-          <Route path="login" element={<HomePage />} />
-          <Route path="register" element={<HomePage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="login" element={<LoginPage />} />
+            <Route path="register" element={<RegisterPage />} />
+            
+            {/* Browse Surplus */}
+            <Route path="browse" element={<HomePage />} />
+
+            {/* Donor Routes */}
+            <Route
+              path="donor"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles={['DONOR']}>
+                    <DonorDashboardPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Recipient Routes */}
+            <Route
+              path="recipient"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles={['RECIPIENT']}>
+                    <RecipientDashboardPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Admin Routes */}
+            <Route
+              path="admin"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles={['ADMIN']}>
+                    <AdminDashboardPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

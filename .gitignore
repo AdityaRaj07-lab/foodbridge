@@ -25,6 +25,8 @@ yarn-error.log*
 # Prisma generated & SQLite test db if any
 dev.db
 dev.db-journal
+.pgdata/
+server/.pgdata/
 
 # Uploads
 uploads/

@@ -1,9 +1,24 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Utensils, HeartHandshake, ShieldCheck, User } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Utensils, LogOut, LayoutDashboard, Shield, AlertCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, organisation, isAuthenticated, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
+  };
+
+  const getDashboardPath = () => {
+    if (user?.role === 'DONOR') return '/donor';
+    if (user?.role === 'RECIPIENT') return '/recipient';
+    if (user?.role === 'ADMIN') return '/admin';
+    return '/';
+  };
 
   return (
     <header className="bg-forest-900 text-white shadow-md sticky top-0 z-50">
@@ -18,28 +33,71 @@ export default function Navbar() {
 
           {/* Navigation Links */}
           <nav className="hidden md:flex space-x-6 items-center text-sm font-medium">
-            <Link to="/about" className={`hover:text-accent-400 transition ${location.pathname === '/about' ? 'text-accent-400 font-semibold' : 'text-cream-100'}`}>
-              About & Safety
+            <Link
+              to="/about"
+              className={`hover:text-accent-400 transition ${location.pathname === '/about' ? 'text-accent-400 font-semibold' : 'text-cream-100'}`}
+            >
+              About & Protocols
             </Link>
-            <Link to="/browse" className={`hover:text-accent-400 transition ${location.pathname === '/browse' ? 'text-accent-400 font-semibold' : 'text-cream-100'}`}>
+            <Link
+              to="/browse"
+              className={`hover:text-accent-400 transition ${location.pathname === '/browse' ? 'text-accent-400 font-semibold' : 'text-cream-100'}`}
+            >
               Browse Surplus
             </Link>
+            {isAuthenticated && (
+              <Link
+                to={getDashboardPath()}
+                className={`flex items-center space-x-1.5 hover:text-accent-400 transition ${location.pathname.startsWith(getDashboardPath()) ? 'text-accent-400 font-semibold' : 'text-cream-100'}`}
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                <span>Dashboard</span>
+              </Link>
+            )}
           </nav>
 
-          {/* Auth CTA buttons (Shell for Phase 1) */}
+          {/* Auth Section */}
           <div className="flex items-center space-x-3">
-            <Link
-              to="/login"
-              className="text-sm px-4 py-2 rounded-lg font-medium text-cream-100 hover:bg-forest-800 transition"
-            >
-              Sign In
-            </Link>
-            <Link
-              to="/register"
-              className="text-sm px-4 py-2 rounded-lg font-semibold bg-accent-500 hover:bg-accent-600 text-forest-950 transition shadow-sm"
-            >
-              Get Started
-            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-3">
+                <div className="text-right hidden sm:block">
+                  <div className="text-xs font-bold text-white flex items-center justify-end space-x-1.5">
+                    <span>{organisation?.name || user?.fullName}</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold bg-forest-800 text-accent-400 border border-forest-700">
+                      {user.role}
+                    </span>
+                  </div>
+                  {organisation && (
+                    <div className="text-[11px] text-cream-200">
+                      Status: <span className={`font-semibold ${organisation.verificationStatus === 'VERIFIED' ? 'text-green-300' : 'text-amber-300'}`}>{organisation.verificationStatus}</span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  onClick={handleLogout}
+                  title="Sign out"
+                  className="p-2 rounded-xl text-cream-200 hover:text-white hover:bg-forest-800 transition"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2">
+                <Link
+                  to="/login"
+                  className="text-xs sm:text-sm px-3.5 py-2 rounded-xl font-medium text-cream-100 hover:bg-forest-800 transition"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  to="/register"
+                  className="text-xs sm:text-sm px-3.5 py-2 rounded-xl font-semibold bg-accent-500 hover:bg-accent-600 text-forest-950 transition shadow-sm"
+                >
+                  Register
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,0 +1,378 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  DONOR
+  RECIPIENT
+  ADMIN
+}
+
+enum OrgType {
+  RESTAURANT
+  CAFE
+  HOTEL
+  HOSTEL_MESS
+  CATERER
+  OTHER_FOOD_BUSINESS
+  NGO
+  COMMUNITY_KITCHEN
+  SHELTER
+  FOOD_BANK
+  CHARITY
+  OTHER_RECIPIENT
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  SUSPENDED
+}
+
+enum Unit {
+  PORTIONS
+  KG
+  LITRES
+  PACKETS
+}
+
+enum StorageCondition {
+  ROOM_TEMP
+  HOT_HELD
+  REFRIGERATED
+  FROZEN
+}
+
+enum ListingStatus {
+  DRAFT
+  AVAILABLE
+  FULLY_ALLOCATED
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum RequestStatus {
+  REQUESTED
+  ACCEPTED
+  PICKUP_SCHEDULED
+  COLLECTED
+  DELIVERED
+  DECLINED
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum Initiator {
+  DONOR
+  RECIPIENT
+}
+
+enum CollectorType {
+  RECIPIENT_STAFF
+  VOLUNTEER
+  OTHER
+}
+
+enum ReportType {
+  UNSAFE_FOOD
+  NO_SHOW
+  QUANTITY_MISMATCH
+  MISLEADING_LISTING
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id             String        @id @default(uuid())
+  email          String        @unique
+  passwordHash   String
+  fullName       String
+  phone          String?
+  role           Role
+  organisationId String?
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organisation   Organisation? @relation(fields: [organisationId], references: [id])
+  notifications  Notification[]
+  adminActions   AdminAction[]
+  reports        IssueReport[] @relation("ReportedBy")
+
+  @@index([organisationId])
+}
+
+model Organisation {
+  id                 String             @id @default(uuid())
+  name               String
+  type               OrgType
+  description        String?
+  addressLine        String
+  area               String             // e.g. "Malviya Nagar"
+  city               String             @default("Jaipur")
+  latitude           Float
+  longitude          Float
+  contactPhone       String
+  registrationNumber String?
+  fssaiNumber        String?            // donors, optional
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  users              User[]
+  donorProfile       DonorProfile?
+  recipientProfile   RecipientProfile?
+  listings           FoodListing[]      @relation("DonorListings")
+  requests           DonationRequest[]  @relation("RecipientRequests")
+  verifications      VerificationRecord[]
+
+  @@index([latitude, longitude])
+  @@index([verificationStatus, type])
+}
+
+model DonorProfile {
+  organisationId String       @id
+  typicalSurplus String?
+  pickupHours    String?      // free text, e.g. "18:00-22:00"
+  organisation   Organisation @relation(fields: [organisationId], references: [id])
+}
+
+model RecipientProfile {
+  organisationId    String              @id
+  serviceRadiusKm   Float               @default(10)
+  beneficiariesNote String?
+  availableFrom     String?             // "HH:mm" local, optional
+  availableTo       String?
+  isAcceptingFood   Boolean             @default(true)
+  organisation      Organisation        @relation(fields: [organisationId], references: [id])
+  capacities        RecipientCapacity[]
+  categories        RecipientCategory[]
+}
+
+model RecipientCapacity {
+  id          String           @id @default(uuid())
+  recipientId String
+  unit        Unit
+  maxPerDay   Decimal          @db.Decimal(10, 2)
+  recipient   RecipientProfile @relation(fields: [recipientId], references: [organisationId])
+
+  @@unique([recipientId, unit])
+}
+
+model FoodCategory {
+  id                String              @id @default(uuid())
+  name              String              @unique // e.g. "Cooked meals", "Bakery", "Packaged"
+  maxHoldingHours   Float?              // NULLABLE, admin-configurable, not a safety standard
+  requiresColdChain Boolean             @default(false)
+  listings          FoodListing[]
+  recipients        RecipientCategory[]
+}
+
+model RecipientCategory {
+  recipientId String
+  categoryId  String
+  preferred   Boolean          @default(false)
+  recipient   RecipientProfile @relation(fields: [recipientId], references: [organisationId])
+  category    FoodCategory     @relation(fields: [categoryId], references: [id])
+
+  @@id([recipientId, categoryId])
+}
+
+model FoodListing {
+  id                 String            @id @default(uuid())
+  donorOrgId         String
+  createdById        String
+  title              String
+  description        String?
+  categoryId         String
+  quantityTotal      Decimal           @db.Decimal(10, 2)
+  unit               Unit
+  isVegetarian       Boolean
+  allergenNotes      String?
+  storageCondition   StorageCondition
+  packagingNotes     String?
+  preparedAt         DateTime
+  pickupDeadline     DateTime          // safe-collection deadline
+  pickupInstructions String?
+  pickupAddressLine  String
+  pickupArea         String
+  latitude           Float
+  longitude          Float
+  photoUrls          String[]
+  safetyDeclaredAt   DateTime?
+  status             ListingStatus     @default(DRAFT)
+  isDemo             Boolean           @default(false)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  donorOrg           Organisation      @relation("DonorListings", fields: [donorOrgId], references: [id])
+  category           FoodCategory      @relation(fields: [categoryId], references: [id])
+  requests           DonationRequest[]
+  matches            Match[]
+
+  @@index([status, pickupDeadline])
+  @@index([donorOrgId, status])
+  @@index([latitude, longitude])
+}
+
+model DonationRequest {
+  id                     String            @id @default(uuid())
+  listingId              String
+  recipientOrgId         String
+  initiatedBy            Initiator
+  quantity               Decimal           @db.Decimal(10, 2) // allocated/held quantity
+  status                 RequestStatus     @default(REQUESTED)
+  holdExpiresAt          DateTime?
+  recipientAckInspection Boolean           @default(false)
+  failureReason          String?
+  note                   String?
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+  listing                FoodListing       @relation(fields: [listingId], references: [id])
+  recipientOrg           Organisation      @relation("RecipientRequests", fields: [recipientOrgId], references: [id])
+  pickup                 PickupSchedule?
+  collection             CollectionRecord?
+  history                StatusHistory[]
+  feedback               Feedback[]
+  reports                IssueReport[]
+
+  @@index([listingId, status])
+  @@index([recipientOrgId, status])
+}
+
+model Match {
+  id              String      @id @default(uuid())
+  listingId       String
+  recipientOrgId  String
+  rank            Int
+  score           Float
+  distanceKm      Float
+  travelMinutes   Float
+  suggestedQty    Decimal     @db.Decimal(10, 2)
+  components      Json        // per-factor scores and weights used
+  eligible        Boolean
+  exclusionReason String?
+  computedAt      DateTime    @default(now())
+  listing         FoodListing @relation(fields: [listingId], references: [id])
+
+  @@index([listingId, computedAt])
+}
+
+model PickupSchedule {
+  id             String          @id @default(uuid())
+  requestId      String          @unique
+  windowStart    DateTime
+  windowEnd      DateTime
+  collectorType  CollectorType
+  collectorName  String
+  collectorPhone String?
+  notes          String?
+  request        DonationRequest @relation(fields: [requestId], references: [id])
+}
+
+model CollectionRecord {
+  id                     String          @id @default(uuid())
+  requestId              String          @unique
+  collectedAt            DateTime?
+  donorConfirmedById     String?
+  deliveredAt            DateTime?
+  recipientConfirmedById String?
+  quantityReceived       Decimal?        @db.Decimal(10, 2)
+  outcomeNote            String?
+  request                DonationRequest @relation(fields: [requestId], references: [id])
+}
+
+model StatusHistory {
+  id         String          @id @default(uuid())
+  requestId  String
+  fromStatus RequestStatus?
+  toStatus   RequestStatus
+  actorId    String?
+  reason     String?
+  createdAt  DateTime        @default(now())
+  request    DonationRequest @relation(fields: [requestId], references: [id])
+
+  @@index([requestId, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  linkPath  String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([userId, readAt])
+}
+
+model Feedback {
+  id        String          @id @default(uuid())
+  requestId String
+  authorId  String
+  rating    Int             // 1..5 (CHECK constraint in migration)
+  comment   String?
+  createdAt DateTime        @default(now())
+  request   DonationRequest @relation(fields: [requestId], references: [id])
+
+  @@unique([requestId, authorId])
+}
+
+model VerificationRecord {
+  id           String             @id @default(uuid())
+  orgId        String
+  submitted    Json               // registration number, fssai number, document URL, notes
+  status       VerificationStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  reviewNote   String?
+  createdAt    DateTime           @default(now())
+  org          Organisation       @relation(fields: [orgId], references: [id])
+
+  @@index([orgId, status])
+}
+
+model IssueReport {
+  id           String           @id @default(uuid())
+  requestId    String?
+  listingId    String?
+  reportedById String
+  type         ReportType
+  description  String
+  status       ReportStatus     @default(OPEN)
+  resolution   String?
+  createdAt    DateTime         @default(now())
+  resolvedAt   DateTime?
+  request      DonationRequest? @relation(fields: [requestId], references: [id])
+  reportedBy   User             @relation("ReportedBy", fields: [reportedById], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model AdminAction {
+  id         String   @id @default(uuid())
+  adminId    String
+  action     String   // e.g. VERIFY_ORG, SUSPEND_LISTING
+  targetType String
+  targetId   String
+  reason     String
+  createdAt  DateTime @default(now())
+  admin      User     @relation(fields: [adminId], references: [id])
+
+  @@index([createdAt])
+}

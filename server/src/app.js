@@ -7,6 +7,7 @@ import env from './config/env.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import errorHandler from './middleware/errorHandler.js';
 import logger from './utils/logger.js';
+import authRoutes from './modules/auth/auth.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 const app = express();
@@ -66,6 +67,9 @@ app.get('/api/v1', (req, res) => {
     humanConsumptionOnly: true,
   });
 });
+
+// Feature Routes
+app.use('/api/v1/auth', authRoutes);
 
 // Fallback 404 handler
 app.use((req, res, next) => {
