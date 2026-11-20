@@ -33,6 +33,8 @@ export default function RequestTrackingPage() {
   const [declineReason, setDeclineReason] = useState('');
   const [cancelReason, setCancelReason] = useState('');
   const [failReason, setFailReason] = useState('');
+  const [reportType, setReportType] = useState('UNSAFE_FOOD');
+  const [reportDesc, setReportDesc] = useState('');
   const [recipientAck, setRecipientAck] = useState(false);
   
   // Pickup form
@@ -161,6 +163,23 @@ export default function RequestTrackingPage() {
     handleAction(async () => {
       await api.post(`/requests/${id}/failed`, { reason: failReason });
     }, 'Donation recorded as failed');
+  };
+
+  const handleFileReport = () => {
+    if (!reportDesc || reportDesc.trim().length < 5) {
+      setError('A description of at least 5 characters is required for issue reporting');
+      return;
+    }
+    handleAction(async () => {
+      await api.post('/reports', {
+        requestId: id,
+        listingId: request.listingId,
+        type: reportType,
+        description: reportDesc,
+      });
+      setReportDesc('');
+      setActiveAction(null);
+    }, 'Issue report submitted to platform administrators for triage.');
   };
 
   const handleSubmitFeedback = (e) => {
@@ -810,6 +829,12 @@ export default function RequestTrackingPage() {
                 >
                   Mark Failed
                 </button>
+                <button
+                  onClick={() => setActiveAction(activeAction === 'report' ? null : 'report')}
+                  className="flex-1 py-1.5 px-3 border border-amber-300 hover:bg-amber-50 text-amber-800 font-semibold rounded-lg text-xs transition"
+                >
+                  Report Issue
+                </button>
               </div>
 
               {activeAction === 'cancel' && (
@@ -846,6 +871,37 @@ export default function RequestTrackingPage() {
                     className="w-full py-1.5 bg-red-600 text-white font-bold rounded-lg text-xs"
                   >
                     Confirm Failure
+                  </button>
+                </div>
+              )}
+
+              {activeAction === 'report' && (
+                <div className="pt-2 space-y-2">
+                  <label className="text-[11px] font-bold text-charcoal-700 block">Report Type</label>
+                  <select
+                    value={reportType}
+                    onChange={(e) => setReportType(e.target.value)}
+                    className="w-full p-2 border rounded-lg text-xs bg-white"
+                  >
+                    <option value="UNSAFE_FOOD">Unsafe Food / Temperature Issue</option>
+                    <option value="NO_SHOW">No Show at Handover</option>
+                    <option value="QUANTITY_MISMATCH">Quantity Mismatch</option>
+                    <option value="MISLEADING_LISTING">Misleading Listing Description</option>
+                    <option value="OTHER">Other Platform Issue</option>
+                  </select>
+                  <textarea
+                    rows={2}
+                    placeholder="Describe the issue in detail for platform administrator review..."
+                    value={reportDesc}
+                    onChange={(e) => setReportDesc(e.target.value)}
+                    className="w-full p-2 border rounded-lg text-xs"
+                  />
+                  <button
+                    onClick={handleFileReport}
+                    disabled={actionLoading}
+                    className="w-full py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg text-xs"
+                  >
+                    Submit Issue Report to Admin
                   </button>
                 </div>
               )}
