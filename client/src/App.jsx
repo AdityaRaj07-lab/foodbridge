@@ -10,6 +10,9 @@ import DonorDashboardPage from './pages/DonorDashboardPage';
 import RecipientDashboardPage from './pages/RecipientDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import ProfilePage from './pages/ProfilePage';
+import CreateListingPage from './pages/CreateListingPage';
+import BrowsePage from './pages/BrowsePage';
+import ListingDetailPage from './pages/ListingDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './routes/ProtectedRoute';
 import RoleRoute from './routes/RoleRoute';
@@ -26,7 +29,8 @@ export default function App() {
             <Route path="register" element={<RegisterPage />} />
             
             {/* Browse Surplus */}
-            <Route path="browse" element={<HomePage />} />
+            <Route path="browse" element={<BrowsePage />} />
+            <Route path="listings/:id" element={<ListingDetailPage />} />
 
             {/* Donor Routes */}
             <Route
@@ -35,6 +39,16 @@ export default function App() {
                 <ProtectedRoute>
                   <RoleRoute allowedRoles={['DONOR']}>
                     <DonorDashboardPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="donor/listings/new"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles={['DONOR']}>
+                    <CreateListingPage />
                   </RoleRoute>
                 </ProtectedRoute>
               }

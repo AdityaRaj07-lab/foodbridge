@@ -48,4 +48,36 @@ export const authenticate = async (req, res, next) => {
   }
 };
 
+export const optionalAuthenticate = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return next();
+    }
+
+    const token = authHeader.split(' ')[1];
+    let payload;
+    try {
+      payload = verifyAccessToken(token);
+    } catch (err) {
+      return next();
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      include: {
+        organisation: true,
+      },
+    });
+
+    if (user && user.isActive) {
+      req.user = user;
+      req.org = user.organisation || null;
+    }
+    next();
+  } catch (err) {
+    next();
+  }
+};
+
 export default authenticate;
