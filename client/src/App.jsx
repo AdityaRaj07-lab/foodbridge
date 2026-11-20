@@ -15,6 +15,7 @@ import MatchingPage from './pages/MatchingPage';
 import RequestTrackingPage from './pages/RequestTrackingPage';
 import BrowsePage from './pages/BrowsePage';
 import ListingDetailPage from './pages/ListingDetailPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './routes/ProtectedRoute';
 import RoleRoute from './routes/RoleRoute';
@@ -33,6 +34,7 @@ export default function App() {
             {/* Browse Surplus */}
             <Route path="browse" element={<BrowsePage />} />
             <Route path="listings/:id" element={<ListingDetailPage />} />
+            <Route path="analytics" element={<AnalyticsPage />} />
 
             {/* Request Tracking & Pickup */}
             <Route

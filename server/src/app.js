@@ -20,6 +20,7 @@ import requestsRoutes from './modules/requests/requests.routes.js';
 import notificationsRoutes from './modules/notifications/notifications.routes.js';
 import reportsRoutes from './modules/reports/reports.routes.js';
 import adminRoutes from './modules/admin/admin.routes.js';
+import analyticsRoutes from './modules/analytics/analytics.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 const app = express();
@@ -93,6 +94,7 @@ app.use('/api/v1/requests', requestsRoutes);
 app.use('/api/v1/notifications', notificationsRoutes);
 app.use('/api/v1/reports', reportsRoutes);
 app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/analytics', analyticsRoutes);
 
 // Static uploads directory
 app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR || './uploads')));

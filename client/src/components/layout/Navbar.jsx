@@ -46,6 +46,12 @@ export default function Navbar() {
             >
               Browse Surplus
             </Link>
+            <Link
+              to="/analytics"
+              className={`hover:text-accent-400 transition ${location.pathname === '/analytics' ? 'text-accent-400 font-semibold' : 'text-cream-100'}`}
+            >
+              Impact Analytics
+            </Link>
             {isAuthenticated && (
               <Link
                 to={getDashboardPath()}
