@@ -13,7 +13,8 @@ export class AuthService {
       throw new ConflictError('A user with this email address already exists');
     }
 
-    const passwordHash = await bcrypt.hash(data.password, 12);
+    const saltRounds = process.env.NODE_ENV === 'test' ? 4 : 12;
+    const passwordHash = await bcrypt.hash(data.password, saltRounds);
 
     // Create Organisation, Profile, and User inside a transaction
     const result = await prisma.$transaction(async (tx) => {

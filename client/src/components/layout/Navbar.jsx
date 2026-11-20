@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Utensils, LogOut, LayoutDashboard, Shield, AlertCircle } from 'lucide-react';
+import { Utensils, LogOut, LayoutDashboard, Shield, AlertCircle, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 export default function Navbar() {
@@ -73,6 +73,14 @@ export default function Navbar() {
                     </div>
                   )}
                 </div>
+
+                <Link
+                  to="/profile"
+                  title="Profile & Settings"
+                  className="p-2 rounded-xl text-cream-200 hover:text-white hover:bg-forest-800 transition"
+                >
+                  <Settings className="w-4 h-4" />
+                </Link>
 
                 <button
                   onClick={handleLogout}

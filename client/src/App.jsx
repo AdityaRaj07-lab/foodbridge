@@ -9,6 +9,7 @@ import RegisterPage from './pages/RegisterPage';
 import DonorDashboardPage from './pages/DonorDashboardPage';
 import RecipientDashboardPage from './pages/RecipientDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import ProfilePage from './pages/ProfilePage';
 import NotFoundPage from './pages/NotFoundPage';
 import ProtectedRoute from './routes/ProtectedRoute';
 import RoleRoute from './routes/RoleRoute';
@@ -59,6 +60,16 @@ export default function App() {
                   <RoleRoute allowedRoles={['ADMIN']}>
                     <AdminDashboardPage />
                   </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Profile Route */}
+            <Route
+              path="profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

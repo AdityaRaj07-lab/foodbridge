@@ -8,6 +8,11 @@ import { apiLimiter } from './middleware/rateLimit.js';
 import errorHandler from './middleware/errorHandler.js';
 import logger from './utils/logger.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import usersRoutes from './modules/users/users.routes.js';
+import organisationsRoutes from './modules/organisations/organisations.routes.js';
+import recipientsRoutes from './modules/recipients/recipients.routes.js';
+import categoriesRoutes from './modules/categories/categories.routes.js';
+import verificationRoutes from './modules/verification/verification.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 const app = express();
@@ -70,6 +75,11 @@ app.get('/api/v1', (req, res) => {
 
 // Feature Routes
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/users', usersRoutes);
+app.use('/api/v1/organisations', organisationsRoutes);
+app.use('/api/v1/recipients', recipientsRoutes);
+app.use('/api/v1/categories', categoriesRoutes);
+app.use('/api/v1/verification', verificationRoutes);
 
 // Fallback 404 handler
 app.use((req, res, next) => {
