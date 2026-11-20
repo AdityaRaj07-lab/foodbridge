@@ -10,11 +10,11 @@ import app from '../src/app.js';
 import prisma from '../src/db/prisma.js';
 
 const log = (step, title, detail = '') => {
-  console.log(`\x1b[32m✔ [Step ${step}]\x1b[0m \x1b[1m${title}\x1b[0m ${detail ? `\x1b[90m(${detail})\x1b[0m` : ''}`);
+  console.log(`\x1b[32m[PASS] Step ${step}:\x1b[0m \x1b[1m${title}\x1b[0m ${detail ? `\x1b[90m(${detail})\x1b[0m` : ''}`);
 };
 
 const fail = (step, title, error) => {
-  console.error(`\x1b[31m✖ [Step ${step}] FAILED:\x1b[0m ${title}`);
+  console.error(`\x1b[31m[FAIL] Step ${step}:\x1b[0m ${title}`);
   console.error(error);
   process.exit(1);
 };
