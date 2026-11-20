@@ -3,6 +3,7 @@ import authenticate from '../../middleware/auth.js';
 import { requireRole } from '../../middleware/rbac.js';
 import { validateBody } from '../../middleware/validate.js';
 import * as adminController from './admin.controller.js';
+import * as analyticsController from '../analytics/analytics.controller.js';
 import { suspendSchema } from './admin.schema.js';
 import { resolveReportSchema } from '../reports/reports.schema.js';
 
@@ -41,5 +42,9 @@ router.post(
 
 // Audit logs
 router.get('/actions', adminController.listAdminActions);
+
+// Administrative Analytics
+router.get('/analytics/summary', analyticsController.getPlatformSummary);
+router.get('/analytics/timeseries', analyticsController.getTimeseries);
 
 export default router;

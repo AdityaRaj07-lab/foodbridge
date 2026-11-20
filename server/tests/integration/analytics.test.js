@@ -352,5 +352,36 @@ describe('Honest Impact Analytics Integration Tests (Phase 9)', () => {
 
       expect(res.status).toBe(403);
     });
+
+    it('GET /api/v1/admin/analytics/summary allows admin access through /api/v1/admin router', async () => {
+      const res = await request(app)
+        .get('/api/v1/admin/analytics/summary')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.operationalVelocity.participation).toBeDefined();
+    });
+
+    it('GET /api/v1/admin/analytics/timeseries returns bucketed time series data', async () => {
+      const res = await request(app)
+        .get('/api/v1/admin/analytics/timeseries?interval=day')
+        .set('Authorization', `Bearer ${adminToken}`);
+
+      expect(res.status).toBe(200);
+      expect(res.body.data.interval).toBe('day');
+      expect(Array.isArray(res.body.data.timeseries)).toBe(true);
+      if (res.body.data.timeseries.length > 0) {
+        expect(res.body.data.timeseries[0].unit).toBeDefined();
+        expect(res.body.data.timeseries[0].deliveredQuantity).toBeDefined();
+      }
+    });
+
+    it('GET /api/v1/admin/analytics/timeseries rejects non-admin callers (403)', async () => {
+      const res = await request(app)
+        .get('/api/v1/admin/analytics/timeseries')
+        .set('Authorization', `Bearer ${donorToken}`);
+
+      expect(res.status).toBe(403);
+    });
   });
 });

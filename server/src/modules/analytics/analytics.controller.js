@@ -17,3 +17,12 @@ export const getPlatformSummary = async (req, res, next) => {
     next(error);
   }
 };
+
+export const getTimeseries = async (req, res, next) => {
+  try {
+    const data = await analyticsService.getAdminTimeseries(req.query);
+    res.status(200).json({ data });
+  } catch (error) {
+    next(error);
+  }
+};

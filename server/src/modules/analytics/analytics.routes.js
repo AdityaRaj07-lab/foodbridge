@@ -19,4 +19,12 @@ router.get(
   analyticsController.getPlatformSummary
 );
 
+// Admin-specific timeseries route
+router.get(
+  '/admin/timeseries',
+  authenticate,
+  requireRole('ADMIN'),
+  analyticsController.getTimeseries
+);
+
 export default router;
