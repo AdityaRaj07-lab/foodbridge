@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Utensils, LogOut, LayoutDashboard, Shield, AlertCircle, Settings } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import NotificationBell from '../notifications/NotificationBell';
 
 export default function Navbar() {
   const location = useLocation();
@@ -60,6 +61,8 @@ export default function Navbar() {
           <div className="flex items-center space-x-3">
             {isAuthenticated ? (
               <div className="flex items-center space-x-3">
+                <NotificationBell />
+
                 <div className="text-right hidden sm:block">
                   <div className="text-xs font-bold text-white flex items-center justify-end space-x-1.5">
                     <span>{organisation?.name || user?.fullName}</span>

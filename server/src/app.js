@@ -17,6 +17,7 @@ import path from 'path';
 import listingsRoutes from './modules/listings/listings.routes.js';
 import matchingRoutes from './modules/matching/matching.routes.js';
 import requestsRoutes from './modules/requests/requests.routes.js';
+import notificationsRoutes from './modules/notifications/notifications.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 const app = express();
@@ -87,6 +88,7 @@ app.use('/api/v1/verification', verificationRoutes);
 app.use('/api/v1/listings', listingsRoutes);
 app.use('/api/v1/listings', matchingRoutes);
 app.use('/api/v1/requests', requestsRoutes);
+app.use('/api/v1/notifications', notificationsRoutes);
 
 // Static uploads directory
 app.use('/uploads', express.static(path.resolve(env.UPLOAD_DIR || './uploads')));

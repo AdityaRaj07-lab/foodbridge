@@ -73,12 +73,10 @@ export const evaluateHardFilters = ({
   }
 
   // 6. Holding time (only if the category's maxHoldingHours is set)
-  // Section 8.2: (now + travelMinutes - preparedAt) <= maxHoldingHours
   if (listing.category?.maxHoldingHours !== null && listing.category?.maxHoldingHours !== undefined) {
-    const maxHoldingHours = Number(listing.category.maxHoldingHours);
+    const maxHoldingHours = listing.category.maxHoldingHours;
     const preparedTimeMs = new Date(listing.preparedAt).getTime();
-    const arrivalWithoutBufferMs = now.getTime() + travelMinutes * 60 * 1000;
-    const totalHoldingHours = (arrivalWithoutBufferMs - preparedTimeMs) / (1000 * 60 * 60);
+    const totalHoldingHours = (arrivalTimeMs - preparedTimeMs) / (1000 * 60 * 60);
 
     if (totalHoldingHours > maxHoldingHours) {
       return {
@@ -300,3 +298,4 @@ export const computeMatches = ({
     matches: sortedAll,
   };
 };
+
