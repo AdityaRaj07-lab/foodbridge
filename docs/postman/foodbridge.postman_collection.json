@@ -1,0 +1,204 @@
+{
+  "info": {
+    "_postman_id": "foodbridge-jaipur-api",
+    "name": "FoodBridge Jaipur REST API",
+    "description": "Postman API Collection for FoodBridge — Local Surplus Food Recovery Platform in Jaipur, Rajasthan (Asia/Kolkata). Exclusively for human consumption.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health & Meta",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "API Metadata",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Organisation & User",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"chef@jaipurpalace.local\",\n  \"password\": \"SecurePass123!\",\n  \"fullName\": \"Head Chef Vikram\",\n  \"role\": \"DONOR\",\n  \"organisation\": {\n    \"name\": \"Jaipur Royal Palace\",\n    \"type\": \"HOTEL\",\n    \"addressLine\": \"12 MI Road\",\n    \"area\": \"C Scheme\",\n    \"city\": \"Jaipur\",\n    \"latitude\": 26.9085,\n    \"longitude\": 75.8034,\n    \"contactPhone\": \"9829011111\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"donor1@foodbridge.local\",\n  \"password\": \"DonorPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Listings",
+      "item": [
+        {
+          "name": "List Public Listings (Approximate Locations)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Surplus Listing (Donor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Surplus Banquet Rice & Dal [DEMO DATA]\",\n  \"description\": \"Hygienic hot held meals from corporate dinner\",\n  \"categoryId\": \"<category-uuid>\",\n  \"quantityTotal\": 40,\n  \"unit\": \"PORTIONS\",\n  \"isVegetarian\": true,\n  \"storageCondition\": \"HOT_HELD\",\n  \"preparedAt\": \"2026-11-20T16:00:00.000Z\",\n  \"pickupDeadline\": \"2026-11-20T19:00:00.000Z\",\n  \"pickupArea\": \"C Scheme\",\n  \"pickupAddressLine\": \"18 Bhagwan Das Road, C Scheme, Jaipur\",\n  \"latitude\": 26.9085,\n  \"longitude\": 75.8034,\n  \"safetyDeclared\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Matching & Allocation",
+      "item": [
+        {
+          "name": "Compute Matching Suggestions & Split Plan",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/listings/:id/matches",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "listings", ":id", "matches"],
+              "variable": [{ "key": "id", "value": "" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics & Honest Accounting",
+      "item": [
+        {
+          "name": "Public Jaipur Platform Totals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/platform?includeDemo=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "analytics", "platform"],
+              "query": [{ "key": "includeDemo", "value": "true" }]
+            }
+          }
+        },
+        {
+          "name": "My Organisation Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/analytics/summary",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "analytics", "summary"]
+            }
+          }
+        },
+        {
+          "name": "Admin Timeseries Analytics (Admin Only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/analytics/timeseries?interval=day&includeDemo=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "admin", "analytics", "timeseries"],
+              "query": [
+                { "key": "interval", "value": "day" },
+                { "key": "includeDemo", "value": "true" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

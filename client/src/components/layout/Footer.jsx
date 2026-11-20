@@ -51,8 +51,8 @@ export default function Footer() {
 
         <div className="mt-8 pt-6 border-t border-charcoal-700 flex flex-col sm:flex-row justify-between items-center text-xs text-charcoal-400 space-y-2 sm:space-y-0">
           <p>© {new Date().getFullYear()} FoodBridge MVP. Built for verified community impact in Jaipur.</p>
-          <p className="text-amber-400/90 font-medium">
-            FoodBridge does not certify food safety.
+          <p className="text-amber-400 font-semibold text-center sm:text-right">
+            FoodBridge does not certify food safety. All transfers require recipient physical inspection at handover.
           </p>
         </div>
       </div>

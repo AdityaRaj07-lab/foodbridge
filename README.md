@@ -86,7 +86,7 @@ foodbridge/
    ```bash
    cd server
    npx prisma migrate dev
-   node prisma/seed.js
+   npm run seed
    cd ..
    ```
 
@@ -101,7 +101,7 @@ foodbridge/
 
 5. **Run Automated Tests & Flow Verification:**
    ```bash
-   # Run all 12 Vitest suites (103/103 tests passing)
+   # Run all 13 Vitest suites (136/136 tests passing)
    npm test
 
    # Run Section 8.5 end-to-end worked flow verification
@@ -112,17 +112,25 @@ foodbridge/
 
 ## 5. Seeded Demo Accounts (Jaipur Operational Network)
 
-The database includes realistic demo accounts pre-seeded across Jaipur neighborhoods:
+The database includes realistic demo accounts pre-seeded across 5 Jaipur areas (C-Scheme, Vaishali Nagar, Malviya Nagar, Jagatpura, Sodala).
 
-| Role | Email | Password | Organisation & Venue | Area (Jaipur) |
-|---|---|---|---|---|
-| **Admin** | `admin@foodbridge.local` | `AdminSecurePass123!` | FoodBridge Platform Governance | Jaipur Central |
-| **Donor** | `donor@foodbridge.local` | `DonorPass123!` | Jaipur Heritage Caterers | C Scheme |
-| **Donor** | `bakery@foodbridge.local` | `DonorPass123!` | Pink City Sweets & Bakery | Bani Park |
-| **Donor** | `banquet@foodbridge.local` | `DonorPass123!` | Malviya Banquet Palace | Malviya Nagar |
-| **Recipient** | `recipient@foodbridge.local` | `RecipPass123!` | Robin Hood Army Jaipur Chapter | C Scheme |
-| **Recipient** | `shelter@foodbridge.local` | `RecipPass123!` | Jaipur Relief Shelter Trust | Sindhi Camp |
-| **Recipient** | `seva@foodbridge.local` | `RecipPass123!` | Seva Rasoi Community Kitchen | Mansarovar |
+> **Demo Logins Policy:** Demo credentials are printed strictly to the terminal output during database seeding (`npm run seed`), and are never exposed in production or the public UI.
+
+Seeded institutional profiles include:
+- **Platform Admin:** `admin@foodbridge.local` (Platform Governance)
+- **5 Verified Donors:**
+  1. C Scheme: `donor1@foodbridge.local` (Jaipur Heritage Caterers)
+  2. Vaishali Nagar: `donor2@foodbridge.local` (Grand Vaishali Banquet)
+  3. Malviya Nagar: `donor3@foodbridge.local` (Malviya Royal Mess)
+  4. Jagatpura: `donor4@foodbridge.local` (Jagatpura Artisanal Bakery)
+  5. Sodala: `donor5@foodbridge.local` (Sodala Express Kitchen)
+- **5 Verified Recipients:**
+  1. C Scheme: `recipient1@foodbridge.local` (Robin Hood Army Jaipur)
+  2. Mansarovar: `recipient2@foodbridge.local` (Mansarovar Seva Rasoi)
+  3. Vaishali Nagar: `recipient3@foodbridge.local` (Vaishali Hope Shelter)
+  4. Malviya Nagar: `recipient4@foodbridge.local` (Malviya Bal & Vriddha Trust)
+  5. Jagatpura: `recipient5@foodbridge.local` (Jagatpura Annapurna Foundation)
+*(Passwords: printed in `npm run seed` console output).*
 
 ---
 
@@ -182,5 +190,12 @@ Every design and algorithmic choice is mapped to the verified research literatur
 
 ## 9. Known Limitations & Research Scope
 
-- **No Vehicle Routing Solvers (VRP):** Excluded from the MVP due to lack of municipal scale justification in peer-reviewed literature. Coordinates and windows are captured for future extension.
-- **Configurable Assumptions:** Urban speed assumptions (25 km/h) and handling buffers (30 min) are configuration defaults to be calibrated with local municipal transport data.
+- **Field Validation:** This is a functional research-to-implementation MVP thoroughly tested with 136 automated unit/integration tests and a scripted end-to-end verification scenario (`npm run verify:flow`). It has not yet undergone live field testing or municipal agency deployment in Jaipur.
+- **Configurable Assumptions:** Urban vehicle speed (25 km/h), physical handling buffer (30 min), hold expiration timer (30 min), and matching factor weights (35% proximity, 25% capacity, 20% urgency, 10% affinity, 10% rating) are engineering assumptions subject to local calibration against Jaipur empirical traffic data.
+- **Deliberately Excluded Technologies:**
+  - **No Black-Box Machine Learning:** Pure explainable rule-based scoring only (R1, R14).
+  - **No VRP / Tabu Routing Solvers:** Not justified at municipal non-profit scale without real fleet tracking data (R3, R4, R5).
+  - **No Blockchain / Tokens:** Unnecessary complexity and computational waste for local redistribution.
+  - **No WebSockets / Real-time Push:** Standard HTTP polling (30s) satisfies operational needs without stateful socket overhead.
+  - **No Fabricated Impact Metrics:** No conversion across units; zero fabricated carbon offsets, meal counts, or hunger alleviation indices (R9, R10).
+- **Deployment:** Deployment guides for Vercel/Netlify, Render, and Neon/Supabase are provided in `docs/DEPLOYMENT.md` for informational purposes; cloud instances have not been provisioned.

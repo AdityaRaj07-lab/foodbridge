@@ -459,10 +459,10 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Food Safety Disclaimer (Persistent) */}
-          <div className="p-4 rounded-2xl bg-charcoal-50 border border-charcoal-200 text-xs text-charcoal-600 space-y-1">
-            <p className="font-bold text-charcoal-800">Food Safety Notice:</p>
+          <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 space-y-1">
+            <p className="font-bold text-amber-900">Food Safety Notice:</p>
             <p className="text-[11px] leading-relaxed">
-              FoodBridge operates as an intermediary coordination platform and does not certify food safety. Donors declare safe preparation and storage; recipients verify food fitness upon pickup inspection.
+              FoodBridge does not certify food safety. All transfers require recipient physical inspection at handover.
             </p>
           </div>
         </div>

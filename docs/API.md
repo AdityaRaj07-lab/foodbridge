@@ -91,4 +91,5 @@ All error responses from the FoodBridge API conform to the following schema:
 | | `POST /api/v1/notifications/read-all` | Yes | Any | Mark all as read |
 | **Analytics** | `GET /api/v1/analytics/platform` | No | Public | Public transparency metrics per unit |
 | | `GET /api/v1/analytics/summary` | Yes | DONOR, RECIPIENT | View organisation impact totals per unit |
-| | `GET /api/v1/analytics/admin/summary` | Yes | ADMIN | Platform-wide operational velocity metrics |
+| | `GET /api/v1/admin/analytics/summary` | Yes | ADMIN | Platform-wide operational velocity metrics |
+| | `GET /api/v1/admin/analytics/timeseries` | Yes | ADMIN | Grouped time series metrics (interval=day\|week) |
