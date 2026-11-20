@@ -256,12 +256,12 @@ model Match {
   id              String      @id @default(uuid())
   listingId       String
   recipientOrgId  String
-  rank            Int
-  score           Float
+  rank            Int?
+  score           Float?
   distanceKm      Float
   travelMinutes   Float
   suggestedQty    Decimal     @db.Decimal(10, 2)
-  components      Json        // per-factor scores and weights used
+  components      Json?       // per-factor scores and weights used
   eligible        Boolean
   exclusionReason String?
   computedAt      DateTime    @default(now())

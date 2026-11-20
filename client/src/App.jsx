@@ -11,6 +11,7 @@ import RecipientDashboardPage from './pages/RecipientDashboardPage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import ProfilePage from './pages/ProfilePage';
 import CreateListingPage from './pages/CreateListingPage';
+import MatchingPage from './pages/MatchingPage';
 import BrowsePage from './pages/BrowsePage';
 import ListingDetailPage from './pages/ListingDetailPage';
 import NotFoundPage from './pages/NotFoundPage';
@@ -49,6 +50,16 @@ export default function App() {
                 <ProtectedRoute>
                   <RoleRoute allowedRoles={['DONOR']}>
                     <CreateListingPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="donor/listings/:id/matches"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute allowedRoles={['DONOR', 'ADMIN']}>
+                    <MatchingPage />
                   </RoleRoute>
                 </ProtectedRoute>
               }
