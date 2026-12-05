@@ -25,12 +25,31 @@ import { NotFoundError } from './utils/errors.js';
 
 const app = express();
 
-// Security headers
-app.use(helmet());
+// Trust reverse proxy (Render/Vercel TLS termination) in production
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
-// CORS configuration
+// Security headers (allow cross-origin static upload loading from Vercel frontend)
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+}));
+
+// CORS configuration (strict origin allowlist; supports comma-separated origins)
+const allowedOrigins = (env.CLIENT_ORIGIN || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
-  origin: env.CLIENT_ORIGIN || 'http://localhost:5173',
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const normalized = origin.replace(/\/+$/, '');
+    if (allowedOrigins.includes(normalized)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],

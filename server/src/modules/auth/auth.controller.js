@@ -53,10 +53,8 @@ export class AuthController {
 
   async logout(req, res, next) {
     try {
-      res.clearCookie(REFRESH_COOKIE_NAME, {
-        httpOnly: true,
-        path: '/api/v1/auth',
-      });
+      const { maxAge, ...clearCookieOptions } = getRefreshCookieOptions();
+      res.clearCookie(REFRESH_COOKIE_NAME, clearCookieOptions);
       res.status(200).json({
         data: { message: 'Successfully logged out' },
       });
